@@ -1,0 +1,15 @@
+# Pomodoro Timer - Requirements
+#
+# This project has NO third-party dependencies.
+# It uses only the Python standard library:
+#   - time
+#   - threading
+#   - argparse
+#   - json
+#   - os
+#   - datetime
+#   - sys
+#   - winsound (Windows only, for sound alerts)
+#
+# No packages need to be installed via pip.
+# Just run: python main.py start
