@@ -92,23 +92,31 @@ def today_str():
     return datetime.date.today().isoformat()
 
 
-def increment_completed(count_field="completed"):
+def increment_completed(count_field="completed", subject=None):
     """Increment today's completed-Pomodoro count by one."""
     stats = load_stats()
     day = today_str()
     day_entry = stats.setdefault(day, {"completed": 0, "total_minutes": 0})
     day_entry["completed"] = day_entry.get("completed", 0) + 1
     day_entry["total_minutes"] = day_entry.get("total_minutes", 0) + 0
+    if subject:
+        subjects = day_entry.setdefault("subjects", {})
+        subj_entry = subjects.setdefault(subject, {"completed": 0, "minutes": 0})
+        subj_entry["completed"] = subj_entry.get("completed", 0) + 1
     save_stats(stats)
     return day_entry["completed"]
 
 
-def add_minutes(minutes):
+def add_minutes(minutes, subject=None):
     """Add *minutes* of focused work to today's stats."""
     stats = load_stats()
     day = today_str()
     day_entry = stats.setdefault(day, {"completed": 0, "total_minutes": 0})
     day_entry["total_minutes"] = day_entry.get("total_minutes", 0) + minutes
+    if subject:
+        subjects = day_entry.setdefault("subjects", {})
+        subj_entry = subjects.setdefault(subject, {"completed": 0, "minutes": 0})
+        subj_entry["minutes"] = subj_entry.get("minutes", 0) + minutes
     save_stats(stats)
 
 
@@ -136,6 +144,18 @@ def print_stats():
     print(f"  All-time pomodoros: {COLOR_YELLOW}{all_time_count}{COLOR_RESET}")
     print(f"  All-time focus    : {COLOR_YELLOW}{all_time_minutes} min"
           f" ({all_time_minutes / 60:.1f} h){COLOR_RESET}")
+
+    today_subjects = today_entry.get("subjects", {})
+    if today_subjects:
+        print(f"{COLOR_CYAN}{'─' * 40}{COLOR_RESET}")
+        print(f"  {COLOR_BOLD}今日科目分布{COLOR_RESET}")
+        for subj, data in today_subjects.items():
+            subj_min = data.get("minutes", 0)
+            subj_count = data.get("completed", 0)
+            pct = (subj_min / today_minutes * 100) if today_minutes else 0
+            print(f"    {subj:8s}: {subj_count} 个番茄, "
+                  f"{subj_min} min ({pct:.0f}%)")
+
     print(f"{COLOR_CYAN}{'─' * 40}{COLOR_RESET}\n")
 
 
@@ -245,6 +265,7 @@ class PomodoroTimer:
         rounds=DEFAULT_ROUNDS,
         sound=True,
         long_break_interval=DEFAULT_LONG_BREAK_INTERVAL,
+        subject=None,
     ):
         self.work_minutes = work_minutes
         self.break_minutes = break_minutes
@@ -252,6 +273,7 @@ class PomodoroTimer:
         self.rounds = rounds
         self.sound = sound
         self.long_break_interval = max(1, long_break_interval)
+        self.subject = subject
 
         self._stop_event = threading.Event()
         self._thread = None
@@ -278,8 +300,8 @@ class PomodoroTimer:
                    self.sound)
 
             # Record completed pomodoro + focused minutes.
-            increment_completed()
-            add_minutes(self.work_minutes)
+            increment_completed(subject=self.subject)
+            add_minutes(self.work_minutes, subject=self.subject)
 
             if i < self.rounds and not self._stop_event.is_set():
                 # Decide short vs. long break.
@@ -350,6 +372,7 @@ def cmd_start(args):
         rounds=args.rounds,
         sound=not args.no_sound,
         long_break_interval=args.long_break_interval,
+        subject=getattr(args, "subject", None),
     )
     try:
         timer.start()
@@ -367,6 +390,37 @@ def cmd_stats(args):
 def cmd_version(args):
     """Handle the ``--version`` flag."""
     print("Pomodoro Timer v1.0.0")
+
+
+def cmd_history(args):
+    """Handle the ``history`` subcommand - show past study records."""
+    stats = load_stats()
+    if not stats:
+        print("\n  No history yet. Start your first session!")
+        return
+
+    sorted_days = sorted(stats.keys(), reverse=True)[:30]
+
+    print(f"\n{COLOR_BOLD}Study History (last {len(sorted_days)} days){COLOR_RESET}")
+    print(f"{COLOR_CYAN}{'─' * 50}{COLOR_RESET}")
+    print(f"  {'Date':12s} {'Pomodoros':10s} {'Minutes':10s} {'Subjects'}")
+    print(f"{COLOR_CYAN}{'─' * 50}{COLOR_RESET}")
+
+    total_count = 0
+    total_min = 0
+    for day in sorted_days:
+        entry = stats[day]
+        count = entry.get("completed", 0)
+        minutes = entry.get("total_minutes", 0)
+        subjects = entry.get("subjects", {})
+        subj_str = ", ".join(f"{s}({d['completed']})" for s, d in subjects.items()) if subjects else "-"
+        print(f"  {day:12s} {count:10d} {minutes:10d} {subj_str}")
+        total_count += count
+        total_min += minutes
+
+    print(f"{COLOR_CYAN}{'─' * 50}{COLOR_RESET}")
+    print(f"  {'Total':12s} {total_count:10d} {total_min:10d}")
+    print(f"  ({total_min / 60:.1f} hours total)\n")
 
 
 # ---------------------------------------------------------------------------
@@ -450,6 +504,12 @@ def build_parser():
         action="store_true",
         help="Disable sound alerts (beeps).",
     )
+    start_parser.add_argument(
+        "--subject",
+        default=None,
+        metavar="NAME",
+        help="Subject name for tracking (e.g. 英语, 数学, 专业课).",
+    )
     start_parser.set_defaults(func=cmd_start)
 
     # --- stats ------------------------------------------------------------
@@ -459,6 +519,14 @@ def build_parser():
         description="Show how many Pomodoros you have completed.",
     )
     stats_parser.set_defaults(func=cmd_stats)
+
+    # --- history ---------------------------------------------------------
+    history_parser = subparsers.add_parser(
+        "history",
+        help="Show past study records (last 30 days).",
+        description="Show daily study history with subject breakdown.",
+    )
+    history_parser.set_defaults(func=cmd_history)
 
     return parser
 
