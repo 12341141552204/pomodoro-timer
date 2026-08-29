@@ -1,255 +1,106 @@
-# ⏰ Pomodoro Timer
+<div align="center">
 
-> Command-line Pomodoro timer — focus timer, break timer, session tracking.
+# ⏰ StudyTimer
 
-![Python](https://img.shields.io/badge/python-3.8+-blue.svg)
-![Platform](https://img.shields.io/badge/platform-windows%20%7C%20linux%20%7C%20macos-lightgrey.svg)
-![License](https://img.shields.io/badge/license-MIT-green.svg)
-![Dependencies](https://img.shields.io/badge/dependencies-none-success.svg)
+### 考研党专用学习计时器 — 番茄工作法 · 科目分类 · 每日统计
 
-A lightweight, zero-dependency Pomodoro timer that runs entirely in your terminal.
-Built with pure Python standard library — no pip installs, no virtualenvs, no fuss.
+A pomodoro timer built for exam preparation: track study time by subject, daily/weekly stats, stay focused.
 
----
+[![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org/)
+[![Platform](https://img.shields.io/badge/Platform-Windows-green.svg)](https://github.com/12341141552204/pomodoro-timer)
+[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/12341141552204/pomodoro-timer)](https://github.com/12341141552204/pomodoro-timer)
 
-## Table of Contents
+</div>
 
-- [Features](#features)
-- [Installation](#installation)
-- [Usage](#usage)
-- [Output Example](#output-example)
-- [The Pomodoro Technique](#the-pomodoro-technique)
-- [Configuration](#configuration)
-- [Contributing](#contributing)
-- [License](#license)
-- [Sponsor](#sponsor)
+## 🎯 为什么考研党需要这个工具
 
----
+考研复习一天学几小时英语？数学复习时间够不够？政治什么时候开始？
 
-## Features
+**StudyTimer 帮你：**
+- ⏱️ 番茄工作法计时（25 分钟专注 + 5 分钟休息）
+- 📚 按科目记录学习时间（数学/英语/政治/专业课）
+- 📊 每日/每周统计，看清各科投入比例
+- 🔥 连续学习天数，保持节奏不断
 
-| Feature | Description |
+## ✨ 功能特性
+
+| 功能 | 说明 |
 |---|---|
-| ⏱️ **Custom Work Duration** | Set any work length in minutes (default: 25 min) |
-| ☕ **Custom Break Duration** | Set short and long break lengths (default: 5 / 15 min) |
-| 🔁 **Configurable Rounds** | Run as many work/break cycles as you need (default: 4) |
-| 📊 **Session Tracking** | Persistent daily and all-time Pomodoro statistics |
-| 🔔 **Sound Alerts** | Audible beep when a session completes (toggleable) |
-| 🎨 **Colored Output** | ANSI color-coded terminal display |
-| 📈 **Progress Bar** | Visual progress indicator during each phase |
-| 🚫 **Zero Dependencies** | Pure Python standard library only |
+| 番茄计时 | 25 分钟专注 + 5 分钟休息循环 |
+| 科目分类 | 按科目记录，看清各科投入 |
+| 每日统计 | 今天学了多久，几个番茄钟 |
+| 历史记录 | 查看过去每天的学习情况 |
+| 连续天数 | 连续学习打卡，保持节奏 |
 
----
-
-## Installation
-
-No installation required — just Python 3.8+.
-
-### Prerequisites
-
-- [Python 3.8](https://www.python.org/downloads/) or newer
-
-### Quick Start
+## 📦 安装
 
 ```bash
-# Clone the repository
-git clone https://github.com/JingJingZ/pomodoro-timer.git
-cd pomodoro-timer
-
-# Run immediately — no dependencies to install
-python main.py start
+git clone https://github.com/12341141552204/pomodoro-timer.git
+# 无需额外依赖
 ```
 
-> **Note:** There is no `requirements.txt` to install. This project uses
-> only the Python standard library (`time`, `threading`, `argparse`, `json`,
-> `os`, `datetime`, `sys`). On Windows, `winsound` is used for sound alerts.
+## 🚀 使用方法
 
----
-
-## Usage
-
-### Start a default Pomodoro session (25 min work, 5 min break, 4 rounds)
+### 1. 开始学习
 
 ```bash
-python main.py start
+# 开始一个英语番茄钟（25 分钟）
+python main.py start --subject "英语"
+
+# 开始一个数学番茄钟
+python main.py start --subject "数学"
+
+# 自定义时间（45 分钟长专注）
+python main.py start --subject "专业课" --work 45 --break 10
 ```
 
-### Customize work and break durations
-
-```bash
-python main.py start --work 30 --break 5 --rounds 4
-```
-
-### Disable sound alerts
-
-```bash
-python main.py start --no-sound
-```
-
-### Use a long break after every 4 work sessions
-
-```bash
-python main.py start --long-break 20 --long-break-interval 4 --rounds 8
-```
-
-### View today's statistics
+### 2. 查看今日统计
 
 ```bash
 python main.py stats
 ```
 
-### Short option flags
+### 3. 查看历史记录
 
 ```bash
-python main.py start -w 50 -b 10 -r 6
+python main.py history
 ```
 
-### Full help
+## 📖 命令参考
 
-```bash
-python main.py --help
-python main.py start --help
-```
+| 命令 | 用途 |
+|---|---|
+| `start --subject <科目>` | 开始番茄钟 |
+| `start --subject <科目> --work <分钟>` | 自定义专注时间 |
+| `stats` | 今日学习统计 |
+| `history` | 历史学习记录 |
 
----
+## 💡 使用场景
 
-## Output Example
+| 场景 | 操作 |
+|---|---|
+| 开始学英语 | `start --subject "英语"` |
+| 专业课长专注 | `start --subject "专业课" --work 45` |
+| 今天学了什么 | `stats` |
+| 本周学了多久 | `history` |
 
-```
-==================================================
-  POMODORO TIMER
-==================================================
-  Work duration      : 25 min
-  Break duration     : 5 min
-  Long break duration: 15 min
-  Rounds             : 4
-  Sound alerts       : on
-  Long break every   : 4 rounds
-==================================================
-Press Ctrl+C to stop early.
+## 🤝 贡献
 
-Round 1/4 - WORK (25 min)
-WORK 24:59  [######################-------------]  83%
+欢迎提交 Issue 和 PR！请阅读 [贡献指南](CONTRIBUTING.md)。
 
-==================================================
-  Work session 1 complete! Time for a break.
-==================================================
+## 💖 赞助
 
-Round 1/4 - BREAK (5 min)
-BREAK 04:59  [############################--]  87%
+如果这个工具帮你保持了学习节奏，请考虑赞助：
 
-==================================================
-  Break over! Back to work.
-==================================================
+| 方案 | 月费 | 权益 |
+|---|---|---|
+| 🥤 随手一杯 | ¥5 | README 署名 + 月度进展 |
+| 🚀 催更选手 | ¥15 | 提前体验 + 优先排功能 |
+| 👑 金主爸爸 | ¥50 | 功能优先建议 + 项目挂名 |
 
-...
+👉 [爱发电赞助](https://afdian.com/a/JingJingZ)
 
-==================================================
-  All rounds complete! Great job!
-==================================================
+## 📄 许可证
 
-==================================================
-  SESSION SUMMARY
-==================================================
-  Rounds completed   : 4
-  Total focus time   : 100 min (1.7 h)
-
-----------------------------------------
-Pomodoro Statistics
-----------------------------------------
-  Today's date      : 2026-08-29
-  Today's pomodoros : 4
-  Today's focus time: 100 min (1.7 h)
-  All-time pomodoros: 12
-  All-time focus    : 300 min (5.0 h)
-----------------------------------------
-```
-
----
-
-## The Pomodoro Technique
-
-The Pomodoro Technique is a time-management method developed by Francesco
-Cirillo in the late 1980s. The name comes from the Italian word for
-*"tomato"* — Cirillo used a tomato-shaped kitchen timer as a university
-student.
-
-### How it works
-
-1. **Pick a task** you want to focus on.
-2. **Set a timer** for 25 minutes (one "Pomodoro") and work on the task
-   with full concentration.
-3. **When the timer rings**, stop working and take a **5-minute short break**
-   — stand up, stretch, grab water.
-4. **Repeat** steps 2–3. After **4 Pomodoros**, take a **longer break**
-   (15–30 minutes) to recharge.
-5. **Track** your completed Pomodoros to measure and improve your daily
-   focus.
-
-### Why it works
-
-- **Reduces distractions** by committing to short, focused intervals.
-- **Prevents burnout** with regular breaks.
-- **Builds momentum** through measurable progress.
-- **Creates awareness** of how long tasks actually take.
-
----
-
-## Configuration
-
-All configuration is done via command-line arguments. There is no config
-file to edit.
-
-| Flag | Long form | Default | Description |
-|---|---|---|---|
-| `-w` | `--work` | 25 | Work session duration in minutes |
-| `-b` | `--break` | 5 | Short break duration in minutes |
-| | `--long-break` | 15 | Long break duration in minutes |
-| `-r` | `--rounds` | 4 | Number of work/break cycles |
-| | `--long-break-interval` | 4 | Long break after every N work sessions |
-| | `--no-sound` | off | Disable sound alerts |
-
-Statistics are saved automatically to `pomodoro_stats.json` in the project
-directory.
-
----
-
-## Contributing
-
-Contributions are welcome! Please read the
-[Contributing Guide](CONTRIBUTING.md) for details on how to submit pull
-requests, report bugs, and suggest features.
-
-See the [issue templates](.github/ISSUE_TEMPLATE/) and
-[pull request template](.github/PULL_REQUEST_TEMPLATE.md) for structured
-contributions.
-
----
-
-## License
-
-This project is licensed under the **MIT License** — see the
-[LICENSE](LICENSE) file for full details.
-
-```
-Copyright (c) 2026 JingJing
-```
-
----
-
-## Sponsor
-
-If this project helps you, consider sponsoring the author on
-[爱发电 (Afdian)](https://afdian.com/a/JingJingZ).
-
-Your support keeps this project alive and ad-free.
-
-<p align="center">
-  <a href="https://afdian.com/a/JingJingZ">
-    <strong>❤️ Sponsor on Afdian</strong>
-  </a>
-</p>
-
-<p align="center">
-  Made with ☕ and focus. Stay productive!
-</p>
+[MIT License](LICENSE) - 自由使用，欢迎商用
